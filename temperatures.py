@@ -10,7 +10,7 @@ def yglobal():
     y_global = []
     for i in range(3, nombre_elements + 3):
         fichier = f"{dossier_thermique}/Temperature PCB{i}.csv"
-        df = pd.read_csv(fichier, sep=';', on_bad_lines='skip')
+        df = pd.read_csv(fichier, sep=';', on_bad_lines='skip', usecols=['Part Id', 'NT: Nodal temperature (Kdeg)'])
         temp_max_piece = df.groupby("Part Id")["NT: Nodal temperature (Kdeg)"].max()
         ligneplate = {}
 
