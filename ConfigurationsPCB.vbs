@@ -41,9 +41,10 @@ Sub GenerateMLDataset()
         Next c
     End If
     
-    ' Trouver la prochaine ligne vide dans Excel
+    ' FORCER l'écriture sur la ligne 2 et effacer l'historique
     Dim nextRow As Integer
-    nextRow = ws.Cells(ws.Rows.Count, 1).End(-4162).Row + 1 ' -4162 = xlUp
+    nextRow = 2
+    ws.Rows("2:" & ws.Rows.Count).ClearContents
     
     Dim CATIA As Object
     Set CATIA = GetObject(, "CATIA.Application")
@@ -69,8 +70,8 @@ Sub GenerateMLDataset()
     Dim oInstances As Object
     Set oInstances = oModel.Instances
 
-    Application.StatusBar = "Génération de la configuration n° " & (nextRow - 1)
-    ws.Cells(nextRow, 1).Value = nextRow - 1
+    Application.StatusBar = "Génération de la nouvelle configuration unique"
+    ws.Cells(nextRow, 1).Value = 1
     
     Dim placedX() As Double, placedY() As Double
     Dim placedW() As Double, placedH() As Double
@@ -172,69 +173,6 @@ Sub GenerateMLDataset()
     
     Application.StatusBar = False
     
-    ' Appel de la preuve visuelle dans le 2eme onglet (Optionnel)
-    Call DrawDebugLayout(ws, compNames, compWidths, compHeights, minX, maxX, minY, maxY, nextRow)
-    
-    MsgBox "Configuration n° " & (nextRow - 1) & " générée avec succès !" & vbCrLf & _
-           "Vous pouvez maintenant lancer votre simulation manuellement.", vbInformation
+    MsgBox "Configuration générée avec succès et prête à être exportée en CSV !", vbInformation
 
-End Sub
-
-Sub DrawDebugLayout(ws As Worksheet, names As Variant, widths As Variant, heights As Variant, minX As Double, maxX As Double, minY As Double, maxY As Double, targetRow As Integer)
-    ' Cette sous-routine trace les rectangles calculés pour prouver qu'il n'y a pas de collision mathématique
-    Dim wsDebug As Worksheet
-    On Error Resume Next
-    Set wsDebug = ThisWorkbook.Sheets("Preuve_Visuelle")
-    If wsDebug Is Nothing Then
-        Set wsDebug = ThisWorkbook.Sheets.Add(After:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count))
-        wsDebug.Name = "Preuve_Visuelle"
-    End If
-    On Error GoTo 0
-    
-    wsDebug.Cells.Clear
-    ' Supprimer les formes existantes
-    Dim shp As Shape
-    For Each shp In wsDebug.Shapes
-        shp.Delete
-    Next shp
-    
-    Dim scaleFactor As Double
-    scaleFactor = 4 ' Pour agrandir le dessin dans Excel
-    
-    ' Dessiner la carte
-    Dim board As Shape
-    Set board = wsDebug.Shapes.AddShape(msoShapeRectangle, 50, 50, (maxX - minX) * scaleFactor, (maxY - minY) * scaleFactor)
-    board.Fill.ForeColor.RGB = RGB(200, 200, 200)
-    board.TextFrame2.TextRange.Text = "CARTE PCB"
-    
-    ' Dessiner chaque composant d'après les coordonnées Excel
-    Dim j As Integer
-    For j = LBound(names) To UBound(names)
-        Dim cX As Double, cY As Double
-        If ws.Cells(targetRow, 2 + (j * 2)).Value <> "" Then
-            cX = CDbl(ws.Cells(targetRow, 2 + (j * 2)).Value)
-            cY = CDbl(ws.Cells(targetRow, 3 + (j * 2)).Value)
-        Else
-            cX = 0
-            cY = 0
-        End If
-        
-        If cX <> 0 And cY <> 0 Then
-            Dim rectW As Double, rectH As Double
-            rectW = widths(j)
-            rectH = heights(j)
-            
-            ' Position relative au coin en haut à gauche de la carte
-            Dim drawX As Double, drawY As Double
-            drawX = 50 + (cX - minX - (rectW / 2)) * scaleFactor
-            drawY = 50 + (maxY - cY - (rectH / 2)) * scaleFactor
-            
-            Dim compShape As Shape
-            Set compShape = wsDebug.Shapes.AddShape(msoShapeRectangle, drawX, drawY, rectW * scaleFactor, rectH * scaleFactor)
-            compShape.Fill.ForeColor.RGB = RGB(100, 150, 255)
-            compShape.Line.ForeColor.RGB = RGB(0, 0, 0)
-            compShape.TextFrame2.TextRange.Text = names(j)
-            compShape.TextFrame2.TextRange.Font.Size = 8
-        End If
-    Next j
 End Sub
