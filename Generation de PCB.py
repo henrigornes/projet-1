@@ -4,7 +4,7 @@ import numpy as np
 
 
 
-df = pd.read_csv("Temperature PCB1.csv", sep=';', on_bad_lines='skip')
+df = pd.read_csv("optimisetemp.csv", sep=';', on_bad_lines='skip')
 
 df.columns = ['X', 'Y', 'Z', 'Temp_K', 'Node_Id', 'Part_Id']
 
@@ -25,6 +25,6 @@ plt.ylabel('Y (mm)')
 plt.axis('equal') 
 
 
-output_path = "heatmap.png"
+output_path = "heatmap2.png"
 plt.savefig(output_path, dpi=300, bbox_inches='tight')
 print(f"Cartographie sauvegardée sous {output_path}")
