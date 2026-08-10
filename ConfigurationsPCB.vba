@@ -175,4 +175,5 @@ Sub GenerateMLDataset()
     
     MsgBox "Configuration générée avec succès et prête à être exportée en CSV !", vbInformation
 
+    
 End Sub
