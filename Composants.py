@@ -20,7 +20,6 @@ def lire_configloc(filepath):
     toutes_les_iterations = []
     
     for index, row in df.iterrows():
-        # Dictionnaire PLAT (1 seul niveau)
         ligne_plate = {} 
         
         for col in df.columns:
@@ -30,8 +29,7 @@ def lire_configloc(filepath):
                 y = row[f"{nom_comp}_Y"]
                 w, h = get_dimensions(nom_comp)
                 
-                # Regardez bien ici : on ne crée pas de sous-dictionnaire !
-                # On met tout directement à la racine de la ligne_plate
+
                 ligne_plate[f"{nom_comp}_X"] = x
                 ligne_plate[f"{nom_comp}_Y"] = y
                 ligne_plate[f"{nom_comp}_width"] = w
