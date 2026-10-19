@@ -11,7 +11,7 @@ Testing thousands of potential spatial configurations to find the mathematical o
 ## **System Architecture (The Pipeline)**
 To bypass the FEA computational bottleneck, this project replaces the physical solver with a **Surrogate AI Model** trained to instantly predict thermal behavior. The pipeline consists of 4 main pillars:
 
-### 1. Data Generation (CATIA V5 & VBA)
+### 1. Data Generation (CATIA V6 & VBA)
 - A custom VBA macro was developed to automate 3DEXPERIENCE/CATIA.
 - The script generates random spatial layouts by moving 20 electronic components (microchips, capacitors, transistors) across the available PCB surface.
 - Geometrical bounds (X, Y limits) were enforced to ensure components remained on the board.
